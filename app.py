@@ -3,6 +3,8 @@ import json
 
 from agent import assess_scenario
 from tools import get_requirements
+from report import generate_pdf
+
 
 st.set_page_config(
     page_title="CyberAnalyst AI",
@@ -18,12 +20,12 @@ st.write(
     "security and compliance requirements."
 )
 
-# Load compliance requirements
 requirements = get_requirements()
 
 policy = {
     item["id"]: item for item in requirements
 }
+
 
 # Sidebar
 with st.sidebar:
@@ -36,7 +38,9 @@ with st.sidebar:
     st.write("Security guardrails")
 
     with st.expander("View Compliance Requirements"):
+
         for item in requirements:
+
             st.write(
                 "**" + item["id"] + "**",
                 item["requirement"]
@@ -110,14 +114,16 @@ scenario = st.text_area(
 )
 
 
-# Clear previous results when scenario changes
-if st.session_state.get("last_scenario") != scenario:
+# Clear previous assessment when scenario changes
+scenario_key = (selected_case, scenario)
+
+if st.session_state.get("last_scenario") != scenario_key:
 
     st.session_state.pop("assessment", None)
-    st.session_state["last_scenario"] = scenario
+    st.session_state["last_scenario"] = scenario_key
 
 
-# Run AI assessment
+# Run assessment
 if st.button("Run AI Assessment", type="primary"):
 
     with st.spinner(
@@ -129,7 +135,7 @@ if st.button("Run AI Assessment", type="primary"):
         )
 
 
-# Display assessment results
+# Display assessment
 if "assessment" in st.session_state:
 
     result = st.session_state["assessment"]
@@ -143,11 +149,9 @@ if "assessment" in st.session_state:
         findings = result["findings"]
 
         st.divider()
-
         st.header("Assessment Results")
         st.caption(selected_case)
 
-        # Calculate assessment statistics
         met = sum(
             1 for f in findings
             if f["status"] == "Met"
@@ -174,7 +178,6 @@ if "assessment" in st.session_state:
             ]
         )
 
-        # Dashboard metrics
         col1, col2, col3, col4 = st.columns(4)
 
         col1.metric("Requirements Met", met)
@@ -200,9 +203,13 @@ if "assessment" in st.session_state:
             trace = result.get("execution_trace", [])
 
             if trace:
+
                 for index, action in enumerate(trace, 1):
+
                     st.write(f"{index}. {action}")
+
             else:
+
                 st.warning("Execution trace unavailable.")
 
 
@@ -301,21 +308,48 @@ if "assessment" in st.session_state:
                 st.divider()
 
 
-        # Download structured assessment
-        report = {
-            "use_case": selected_case,
-            **result
-        }
+        # Report downloads
+        st.subheader("Download Assessment Report")
 
-        st.download_button(
-            label="Download Assessment Report",
-            data=json.dumps(report, indent=4),
-            file_name="assessment_report.json",
-            mime="application/json"
-        )
+        pdf_col, json_col = st.columns(2)
+
+        with pdf_col:
+
+            try:
+
+                pdf_data = generate_pdf(
+                    result,
+                    selected_case
+                )
+
+                st.download_button(
+                    label="Download PDF Report",
+                    data=pdf_data,
+                    file_name="security_assessment.pdf",
+                    mime="application/pdf",
+                    type="primary"
+                )
+
+            except Exception:
+
+                st.error("Unable to generate PDF report.")
 
 
-        # Human oversight notice
+        with json_col:
+
+            report = {
+                "use_case": selected_case,
+                **result
+            }
+
+            st.download_button(
+                label="Download JSON Report",
+                data=json.dumps(report, indent=4),
+                file_name="assessment_report.json",
+                mime="application/json"
+            )
+
+
         st.info(
             "This assessment is AI-assisted and requires "
             "human verification before business decisions."
