@@ -1,0 +1,42 @@
+[
+  {
+    "id": "AI-001",
+    "category": "Governance",
+    "requirement": "AI applications must have an identified business owner."
+  },
+  {
+    "id": "AI-002",
+    "category": "Data Protection",
+    "requirement": "Sensitive or confidential information must not be submitted to an AI system without appropriate controls."
+  },
+  {
+    "id": "AI-003",
+    "category": "Human Oversight",
+    "requirement": "AI-generated outputs used for business decisions must have appropriate human oversight."
+  },
+  {
+    "id": "AI-004",
+    "category": "Logging and Monitoring",
+    "requirement": "AI applications must maintain appropriate logging and monitoring."
+  },
+  {
+    "id": "AI-005",
+    "category": "Access Control",
+    "requirement": "AI applications must have defined access controls."
+  },
+  {
+    "id": "AI-006",
+    "category": "Third-Party Security",
+    "requirement": "Third-party AI models and services must undergo appropriate security assessment."
+  },
+  {
+    "id": "AI-007",
+    "category": "Documentation",
+    "requirement": "AI applications must have documented intended use and limitations."
+  },
+  {
+    "id": "AI-008",
+    "category": "Risk Management",
+    "requirement": "High-risk AI use cases must undergo additional review before deployment."
+  }
+]
